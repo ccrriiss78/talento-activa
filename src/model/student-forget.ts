@@ -4,7 +4,13 @@ import type { AuditLike } from './audit';
 import { FichaNoEncontradaError } from './student-profile';
 
 /** Tablas hijas del alumno que se borran explícitamente (además del ON DELETE CASCADE). */
-const HIJAS = ['Project', 'Skill_student_rel', 'Language_student_rel', 'Company_student_rel', 'Reminder_state'];
+const HIJAS: { tabla: string; claves: string[] }[] = [
+  { tabla: 'Project', claves: ['id'] },
+  { tabla: 'Skill_student_rel', claves: ['skill_id'] },
+  { tabla: 'Language_student_rel', claves: ['language_id'] },
+  { tabla: 'Company_student_rel', claves: ['company_id'] },
+  { tabla: 'Reminder_state', claves: [] },
+];
 
 export function createStudentForgetModel(db: Db, audit: AuditLike) {
   return {
@@ -24,7 +30,15 @@ export function createStudentForgetModel(db: Db, audit: AuditLike) {
           )
         )[0];
         if (!s) throw new FichaNoEncontradaError();
-        for (const t of HIJAS) await tx.query(`delete from "${t}" where student_id = $1`, [s.id]);
+        const borradas: { tabla: string; ids: Record<string, string> }[] = [];
+        for (const h of HIJAS) {
+          const cols = h.claves.length ? h.claves.join(', ') : 'student_id';
+          const filas = await tx.query<Record<string, string>>(
+            `delete from "${h.tabla}" where student_id = $1 returning ${cols}`,
+            [s.id],
+          );
+          for (const f of filas ?? []) borradas.push({ tabla: h.tabla, ids: f });
+        }
         await tx.query(
           `update "Audit_log" set datos_anteriores = null, datos_nuevos = null
            where (tabla = 'Student' and id_registro = $1) or (tabla = 'User' and id_registro = $2)`,
@@ -37,11 +51,23 @@ export function createStudentForgetModel(db: Db, audit: AuditLike) {
            and (datos_nuevos->>'student_id' = $1 or datos_anteriores->>'student_id' = $1)`,
           [s.id],
         );
+        // Auditoría de cada DELETE solo con ids (sin PII), tras la purga del Audit_log previo.
+        for (const b of borradas) {
+          const datos = b.tabla === 'Project' ? b.ids : { ...b.ids, student_id: s.id };
+          await audit.record(
+            { actor, tabla: b.tabla, idRegistro: b.ids.id ?? null, operacion: 'DELETE', datosAnteriores: datos },
+            tx,
+          );
+        }
         await audit.record(
           { actor, tabla: 'Student', idRegistro: s.id, operacion: 'DELETE', datosAnteriores: { id: s.id, user_id: s.user_id } },
           tx,
         );
         await tx.query(`delete from "Student" where id = $1`, [s.id]);
+        await audit.record(
+          { actor, tabla: 'User', idRegistro: s.user_id, operacion: 'DELETE', datosAnteriores: { id: s.user_id } },
+          tx,
+        );
         await tx.query(`delete from "User" where id = $1`, [s.user_id]);
       });
     },

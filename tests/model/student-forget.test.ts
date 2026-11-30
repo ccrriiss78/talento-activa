@@ -58,20 +58,43 @@ describe('StudentForget.forget (derecho al olvido)', () => {
     expect(call[1]).toEqual(['s1', 'u1']);
   });
 
-  it('audita un DELETE sin datos personales (solo ids) y antes de borrar el usuario', async () => {
-    const { model, record, query } = setup();
-    await model.forget(ADMIN, 's1');
-    expect(record).toHaveBeenCalledTimes(1);
-    const entry = (record.mock.calls[0] as unknown as [Record<string, unknown>])[0];
-    expect(entry).toMatchObject({ actor: ADMIN, tabla: 'Student', idRegistro: 's1', operacion: 'DELETE' });
-    expect(entry.datosAnteriores).toEqual({ id: 's1', user_id: 'u1' });
-    expect(entry.datosNuevos).toBeUndefined();
-    // el registro de auditoría se escribe tras la purga y antes de borrar el usuario
-    const order = record.mock.invocationCallOrder[0]!;
+  it('audita cada DELETE (hijas, Student y User) solo con ids, tras la purga y antes de borrar el usuario', async () => {
+    const hijas: Record<string, unknown[]> = {
+      Project: [{ id: 'p1' }],
+      Skill_student_rel: [{ skill_id: 'k1' }],
+      Language_student_rel: [{ language_id: 'l1' }],
+      Company_student_rel: [{ company_id: 'c9' }],
+      Reminder_state: [{ student_id: 's1' }],
+    };
+    const query = vi.fn(async (sql: string, _p?: unknown[]) => {
+      if (/^\s*select/i.test(sql)) return [ST];
+      const t = /^\s*delete from "(\w+)" where student_id/i.exec(sql)?.[1];
+      return t ? hijas[t]! : [];
+    });
+    const tx = { query };
+    const db = { query, transaction: async (fn: (t: unknown) => unknown) => fn(tx) } as unknown as Db;
+    const record = vi.fn(async () => {});
+    await createStudentForgetModel(db, { record }).forget(ADMIN, 's1');
+    const entries = record.mock.calls.map((c) => (c as unknown as [Record<string, unknown>])[0]);
+    const por = (tabla: string) => entries.filter((e) => e.tabla === tabla);
+    for (const e of entries) {
+      expect(e).toMatchObject({ actor: ADMIN, operacion: 'DELETE' });
+      expect(e.datosNuevos).toBeUndefined();
+    }
+    expect(por('Project')[0]).toMatchObject({ idRegistro: 'p1', datosAnteriores: { id: 'p1' } });
+    expect(por('Skill_student_rel')[0]!.datosAnteriores).toEqual({ skill_id: 'k1', student_id: 's1' });
+    expect(por('Language_student_rel')[0]!.datosAnteriores).toEqual({ language_id: 'l1', student_id: 's1' });
+    expect(por('Company_student_rel')[0]!.datosAnteriores).toEqual({ company_id: 'c9', student_id: 's1' });
+    expect(por('Reminder_state')[0]!.datosAnteriores).toEqual({ student_id: 's1' });
+    expect(por('Student')[0]).toMatchObject({ idRegistro: 's1', datosAnteriores: { id: 's1', user_id: 'u1' } });
+    expect(por('User')[0]).toMatchObject({ idRegistro: 'u1', datosAnteriores: { id: 'u1' } });
+    expect(entries).toHaveLength(7);
     const purge = query.mock.invocationCallOrder[query.mock.calls.findIndex((c) => /update "Audit_log"/i.test(c[0]))]!;
     const delUser = query.mock.invocationCallOrder[query.mock.calls.findIndex((c) => /delete from "User"/i.test(c[0]))]!;
-    expect(order).toBeGreaterThan(purge);
-    expect(order).toBeLessThan(delUser);
+    for (const o of record.mock.invocationCallOrder) {
+      expect(o).toBeGreaterThan(purge);
+      expect(o).toBeLessThan(delUser);
+    }
   });
 
   it('el admin sin studentId, o un SOCIO => no encontrada sin tocar BD', async () => {
