@@ -24,6 +24,7 @@ interface UsersLike {
 }
 
 const COLUMNAS = 'id, user_id, edition_id, nombre, estado';
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const texto = (v: unknown) => typeof v === 'string' && v.trim() !== '';
 
 export function createStudentModel(db: Db, audit: AuditLike, users: UsersLike) {
@@ -33,7 +34,7 @@ export function createStudentModel(db: Db, audit: AuditLike, users: UsersLike) {
      * todo en una transacción. Nace `inactivo` (defecto de BD) hasta que rellene la ficha.
      */
     async create(actor: Actor, input: NuevoAlumno): Promise<Student> {
-      if (!texto(input.nombre) || !texto(input.edition_id)) throw new DatosNoValidosError();
+      if (!texto(input.nombre) || !texto(input.edition_id) || !UUID.test(input.edition_id)) throw new DatosNoValidosError();
       const nombre = input.nombre.trim();
       return db.transaction(async (tx) => {
         const ed = await tx.query(`select id from "Edition" where id = $1`, [input.edition_id]);
