@@ -21,6 +21,7 @@ export function enlacesPorRol(rol: Rol | null): Enlace[] {
     case 'ALUMNO':
       return [
         { href: '/mi-ficha', texto: 'Mi ficha' },
+        { href: '/mis-proyectos', texto: 'Mis proyectos' },
         { href: '/escaparate', texto: 'Escaparate' },
       ];
     default:

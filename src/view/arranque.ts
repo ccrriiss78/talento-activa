@@ -2,6 +2,7 @@ import { ApiError, type ApiClient } from './api-client';
 import { renderLayout, type Rol } from './layout';
 import { renderAdmin } from './admin';
 import { renderAlumno } from './alumno';
+import { renderMisProyectos } from './alumno-extras';
 import { destinoPorRol, renderLogin, renderLogout, renderVerificarEmail, type Navegar } from './acceso';
 
 /** Resuelve la sesión con `GET /api/me` y pinta el layout según el rol. */
@@ -37,4 +38,5 @@ export async function arrancar(
   }
   else if (ruta === '/admin' && rol === 'ADMIN') await renderAdmin(main, { api });
   else if (ruta === '/mi-ficha' && rol === 'ALUMNO') await renderAlumno(main, { api, navegar });
+  else if (ruta === '/mis-proyectos' && rol === 'ALUMNO') await renderMisProyectos(main, { api });
 }
