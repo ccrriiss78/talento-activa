@@ -1,5 +1,6 @@
 import { ApiError, type ApiClient } from './api-client';
 import { renderLayout, type Rol } from './layout';
+import { renderAdmin } from './admin';
 import { destinoPorRol, renderLogin, renderLogout, renderVerificarEmail, type Navegar } from './acceso';
 
 /** Resuelve la sesión con `GET /api/me` y pinta el layout según el rol. */
@@ -10,7 +11,7 @@ export async function arrancar(
     ruta,
     busqueda = '',
     navegar = (url) => window.location.assign(url),
-  }: { api: Pick<ApiClient, 'get' | 'post'>; ruta: string; busqueda?: string; navegar?: Navegar },
+  }: { api: Pick<ApiClient, 'get' | 'post' | 'patch' | 'put' | 'delete'>; ruta: string; busqueda?: string; navegar?: Navegar },
 ) {
   let rol: Rol | null = null;
   let fallo: string | null = null;
@@ -33,4 +34,5 @@ export async function arrancar(
   else if (ruta === '/verificar-email') {
     await renderVerificarEmail(main, { api, token: new URLSearchParams(busqueda).get('token') });
   }
+  else if (ruta === '/admin' && rol === 'ADMIN') await renderAdmin(main, { api });
 }
