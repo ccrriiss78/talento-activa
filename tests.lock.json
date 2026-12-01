@@ -244,6 +244,22 @@
     "tests/view/arranque-rutas.test.ts": {
       "sha256": "031c17ab476b8ba4bf8f5c0d81cc6f52480c83016e1f21e61ba39367de84d949",
       "lockedAt": "2026-12-01T15:02:45.542Z"
+    },
+    "tests/model/listados-admin.test.ts": {
+      "sha256": "557838e2e2e66155c93bbff5b9dbc835dee1b533b515c9bbbd9e205aa336769b",
+      "lockedAt": "2026-12-01T16:04:32.200Z"
+    },
+    "tests/controller/listados-admin.test.ts": {
+      "sha256": "4d781958340640316b2c2ae2df3682a0f1a09eb4e9e4abdfd810182f86b915c7",
+      "lockedAt": "2026-12-01T16:04:32.200Z"
+    },
+    "tests/view/admin.test.ts": {
+      "sha256": "be093ed9ab6ef5c1cee8179ed8acf375cfb2bb1b4f46037c19a9882311dd1234",
+      "lockedAt": "2026-12-01T16:04:32.200Z"
+    },
+    "tests/view/arranque-admin.test.ts": {
+      "sha256": "7372febb4d54d4bf52cb665b99e64caef93c35d78dc24b56de25f5e70bf7547c",
+      "lockedAt": "2026-12-01T16:04:32.201Z"
     }
   }
 }

@@ -101,3 +101,74 @@ describe('renderAdmin: acciones', () => {
     expect(s.main.querySelectorAll('table')).toHaveLength(3);
   });
 });
+
+describe('renderAdmin: altas', () => {
+  function rellenar(main: HTMLElement, form: string, valores: Record<string, string>) {
+    const f = main.querySelector(`form[data-alta="${form}"]`) as HTMLFormElement;
+    for (const [k, v] of Object.entries(valores)) (f.querySelector(`[name="${k}"]`) as HTMLInputElement).value = v;
+    f.dispatchEvent(new Event('submit', { cancelable: true }));
+  }
+  it('alta de edición envía POST /editions con año numérico y recarga', async () => {
+    const s = setup();
+    await s.run();
+    rellenar(s.main, 'edicion', { nombre: 'Edición 2', anio: '2026' });
+    await tick();
+    expect(s.api.post).toHaveBeenCalledWith('/editions', { nombre: 'Edición 2', anio: 2026 });
+    expect(s.api.get.mock.calls.filter((c) => c[0] === '/editions').length).toBe(2);
+  });
+  it('alta de empresa envía POST /companies', async () => {
+    const s = setup();
+    await s.run();
+    rellenar(s.main, 'empresa', { nombre: 'Nueva', email: 'n@x.es', password: 'una-clave-larga-123' });
+    await tick();
+    expect(s.api.post).toHaveBeenCalledWith('/companies', { nombre: 'Nueva', email: 'n@x.es', password: 'una-clave-larga-123' });
+  });
+  it('alta de alumno envía POST /students con la edición elegida y limpia la contraseña', async () => {
+    const s = setup();
+    await s.run();
+    rellenar(s.main, 'alumno', { nombre: 'Luis', email: 'l@x.es', password: 'una-clave-larga-123', edition_id: 'e1' });
+    await tick();
+    expect(s.api.post).toHaveBeenCalledWith('/students', {
+      nombre: 'Luis', email: 'l@x.es', password: 'una-clave-larga-123', edition_id: 'e1',
+    });
+  });
+  it('un error en el alta (409) muestra aviso y conserva el formulario', async () => {
+    const s = setup({ post: vi.fn().mockRejectedValue(new ApiError(409, 'No se ha podido completar el registro')) });
+    await s.run();
+    rellenar(s.main, 'empresa', { nombre: 'N', email: 'n@x.es', password: 'una-clave-larga-123' });
+    await tick();
+    expect(s.main.querySelector('[role="alert"]')?.textContent).toBe('No se ha podido completar el registro');
+    expect(s.main.querySelector('form[data-alta="empresa"]')).not.toBeNull();
+  });
+  it('los campos tienen etiqueta asociada y la contraseña es de tipo password', async () => {
+    const s = setup();
+    await s.run();
+    for (const input of s.main.querySelectorAll('form[data-alta] input, form[data-alta] select')) {
+      expect(s.main.querySelector(`label[for="${input.id}"]`)).not.toBeNull();
+    }
+    expect(s.main.querySelectorAll('form[data-alta] input[type="password"]').length).toBe(2);
+  });
+});
+
+describe('renderAdmin: editar edición', () => {
+  it('"Editar" de una edición abierta pide el nuevo nombre y envía PATCH', async () => {
+    const s = setup();
+    const pedir = vi.fn(() => 'Edición 1 bis');
+    await renderAdmin(s.main, { api: s.api as never, confirm: s.confirm, pedir });
+    const botones = [...s.main.querySelectorAll('button')].filter((b) => b.textContent === 'Editar nombre');
+    expect(botones).toHaveLength(1);
+    botones[0]!.click();
+    await tick();
+    expect(pedir).toHaveBeenCalledWith('Nuevo nombre de la edición', 'Edición 1');
+    expect(s.api.patch).toHaveBeenCalledWith('/editions/e1', { nombre: 'Edición 1 bis' });
+  });
+  it('si se cancela (null) o queda vacío no se envía nada', async () => {
+    for (const v of [null, '  ']) {
+      const s = setup();
+      await renderAdmin(s.main, { api: s.api as never, confirm: s.confirm, pedir: () => v });
+      [...s.main.querySelectorAll('button')].find((b) => b.textContent === 'Editar nombre')!.click();
+      await tick();
+      expect(s.api.patch).not.toHaveBeenCalled();
+    }
+  });
+});

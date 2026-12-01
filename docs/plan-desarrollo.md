@@ -159,7 +159,7 @@ En cada conexión, de forma autónoma:
   en la cookie HttpOnly). Tests.
 
 ### Pantallas sobre lo que ya existe (Fase 1)
-- [ ] **T23 · Panel de administración:** ediciones (crear, editar, cerrar), alta
+- [x] **T23 · Panel de administración:** ediciones (crear, editar, cerrar), alta
   de alumnos y de empresas, marcar socia, activar/inactivar y borrar alumno (con
   confirmación). Añade los listados que faltan en el backend: `GET /api/students`
   y `GET /api/companies`, solo ADMIN. Tests.

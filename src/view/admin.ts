@@ -39,10 +39,67 @@ function tabla(doc: Document, titulo: string, columnas: string[], filas: (HTMLEl
   return sec;
 }
 
+interface CampoForm { name: string; etiqueta: string; tipo: string; opciones?: [string, string][] }
+
+function formularioAlta(
+  doc: Document,
+  alta: string,
+  titulo: string,
+  campos: CampoForm[],
+  enviar: (valores: Record<string, string>) => Promise<unknown>,
+  recargar: (error?: string) => Promise<void>,
+) {
+  const form = el(doc, 'form', 'formulario');
+  form.dataset.alta = alta;
+  form.append(el(doc, 'h3', undefined, titulo));
+  for (const c of campos) {
+    const id = `alta-${alta}-${c.name}`;
+    const label = el(doc, 'label', undefined, c.etiqueta);
+    label.setAttribute('for', id);
+    let campo: HTMLInputElement | HTMLSelectElement;
+    if (c.opciones) {
+      campo = el(doc, 'select');
+      for (const [v, t] of c.opciones) {
+        const o = el(doc, 'option', undefined, t);
+        o.value = v;
+        campo.append(o);
+      }
+    } else {
+      campo = el(doc, 'input');
+      campo.type = c.tipo;
+      if (c.tipo === 'password') campo.setAttribute('autocomplete', 'new-password');
+    }
+    campo.id = id;
+    campo.name = c.name;
+    campo.required = true;
+    form.append(label, campo);
+  }
+  const b = el(doc, 'button', undefined, 'Crear');
+  b.type = 'submit';
+  form.append(b);
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const valores: Record<string, string> = {};
+    for (const c of campos) valores[c.name] = (form.elements.namedItem(c.name) as HTMLInputElement).value;
+    b.disabled = true;
+    try {
+      await enviar(valores);
+      await recargar();
+    } catch (e) {
+      await recargar(mensajeDe(e));
+    }
+  });
+  return form;
+}
+
 /** Panel de administración: listados de ediciones, empresas y alumnos con sus acciones. */
 export async function renderAdmin(
   main: HTMLElement,
-  { api, confirm = (m) => window.confirm(m) }: { api: Api; confirm?: (mensaje: string) => boolean },
+  {
+    api,
+    confirm = (m) => window.confirm(m),
+    pedir = (m, valor) => window.prompt(m, valor),
+  }: { api: Api; confirm?: (mensaje: string) => boolean; pedir?: (mensaje: string, valor: string) => string | null },
 ) {
   const doc = main.ownerDocument;
 
@@ -76,6 +133,17 @@ export async function renderAdmin(
       td.append(b);
       return td;
     };
+    const accionesEdicion = (e: Edicion) => {
+      const td = el(doc, 'td');
+      if (e.estado !== 'abierta') return td;
+      const cerrar = boton('Cerrar edición', () => api.post(`/editions/${e.id}/close`));
+      const editar = boton('Editar nombre', async () => {
+        const nombre = pedir('Nuevo nombre de la edición', e.nombre)?.trim();
+        if (nombre) await api.patch(`/editions/${e.id}`, { nombre });
+      });
+      td.append(...editar.childNodes, ...cerrar.childNodes);
+      return td;
+    };
     const nombreEdicion = new Map(ediciones.map((e) => [e.id, e.nombre]));
     main.replaceChildren(
       el(doc, 'h1', undefined, 'Administración'),
@@ -84,8 +152,12 @@ export async function renderAdmin(
         e.nombre,
         String(e.anio),
         e.estado,
-        e.estado === 'abierta' ? boton('Cerrar edición', () => api.post(`/editions/${e.id}/close`)) : el(doc, 'td'),
+        accionesEdicion(e),
       ])),
+      formularioAlta(doc, 'edicion', 'Nueva edición', [
+        { name: 'nombre', etiqueta: 'Nombre', tipo: 'text' },
+        { name: 'anio', etiqueta: 'Año', tipo: 'number' },
+      ], (v) => api.post('/editions', { nombre: v.nombre, anio: Number(v.anio) }), pintar),
       tabla(doc, 'Empresas', ['Nombre', 'Contacto', 'Socia', 'Acciones'], empresas.map((c) => [
         c.nombre,
         c.contacto ?? '—',
@@ -93,6 +165,11 @@ export async function renderAdmin(
         boton(c.es_socia ? 'Quitar socia' : 'Marcar socia', () =>
           api.patch(`/companies/${c.id}/socia`, { es_socia: !c.es_socia })),
       ])),
+      formularioAlta(doc, 'empresa', 'Nueva empresa', [
+        { name: 'nombre', etiqueta: 'Nombre de la empresa', tipo: 'text' },
+        { name: 'email', etiqueta: 'Correo electrónico', tipo: 'email' },
+        { name: 'password', etiqueta: 'Contraseña inicial (12–256 caracteres)', tipo: 'password' },
+      ], (v) => api.post('/companies', v), pintar),
       tabla(doc, 'Alumnos', ['Nombre', 'Email', 'Edición', 'Estado', 'Acciones'], alumnos.map((a) => [
         a.nombre,
         a.email,
@@ -105,6 +182,12 @@ export async function renderAdmin(
           await api.delete(`/students/${a.id}`);
         }),
       ])),
+      formularioAlta(doc, 'alumno', 'Nuevo alumno', [
+        { name: 'nombre', etiqueta: 'Nombre', tipo: 'text' },
+        { name: 'email', etiqueta: 'Correo electrónico', tipo: 'email' },
+        { name: 'password', etiqueta: 'Contraseña inicial (12–256 caracteres)', tipo: 'password' },
+        { name: 'edition_id', etiqueta: 'Edición', tipo: 'select', opciones: ediciones.map((e) => [e.id, e.nombre]) },
+      ], (v) => api.post('/students', v), pintar),
     );
   }
 
