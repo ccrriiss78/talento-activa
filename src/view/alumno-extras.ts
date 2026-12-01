@@ -1,6 +1,6 @@
 import { ApiError, type ApiClient } from './api-client';
 
-type Api = Pick<ApiClient, 'get' | 'post' | 'patch' | 'put' | 'delete'>;
+type Api = Pick<ApiClient, 'get' | 'post' | 'patch' | 'put' | 'delete'> & Partial<Pick<ApiClient, 'upload'>>;
 
 interface Proyecto {
   id: string;
@@ -131,6 +131,41 @@ export async function renderMisProyectos(
       enlace.href = p.url;
       enlace.rel = 'noopener noreferrer';
       item.append(enlace);
+      if (p.thumbnail_url) {
+        const img = el(doc, 'img');
+        img.src = p.thumbnail_url;
+        img.alt = `Miniatura de ${p.titulo}`;
+        item.append(img);
+      }
+      const subida = api.upload;
+      if (subida) {
+        const input = el(doc, 'input');
+        input.type = 'file';
+        input.id = `miniatura-${p.id}`;
+        input.accept = 'image/png,image/jpeg,image/webp';
+        input.addEventListener('change', async () => {
+          const f = input.files?.[0];
+          if (!f) return;
+          input.disabled = true;
+          try {
+            await subida(`/students/me/projects/${p.id}/thumbnail`, f);
+            await pintar(mensaje('exito', 'Miniatura subida'));
+          } catch (e) {
+            await pintar(mensaje('error', mensajeDe(e)));
+          }
+        });
+        const l = el(doc, 'label', undefined, 'Subir miniatura (PNG, JPG o WebP)');
+        l.setAttribute('for', input.id);
+        item.append(l, input);
+        if (p.thumbnail_url) {
+          item.append(
+            boton('Quitar miniatura', undefined, async () => {
+              await api.delete(`/students/me/projects/${p.id}/thumbnail`);
+              return 'Miniatura quitada';
+            }),
+          );
+        }
+      }
       const editar = el(doc, 'button', undefined, 'Editar');
       editar.type = 'button';
       editar.addEventListener('click', () => {

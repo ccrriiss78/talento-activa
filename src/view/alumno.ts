@@ -1,7 +1,7 @@
 import { ApiError, type ApiClient } from './api-client';
 import type { Navegar } from './acceso';
 
-type Api = Pick<ApiClient, 'get' | 'post' | 'patch' | 'put' | 'delete'>;
+type Api = Pick<ApiClient, 'get' | 'post' | 'patch' | 'put' | 'delete'> & Partial<Pick<ApiClient, 'upload'>>;
 
 interface Ficha {
   nombre: string;
@@ -185,7 +185,37 @@ export async function renderAlumno(
       }),
     );
 
-    main.replaceChildren(el(doc, 'h1', undefined, 'Mi ficha'), ...(aviso ? [aviso] : []), form, estado, consentimiento, borrado);
+    const archivos = el(doc, 'section');
+    const subida = api.upload;
+    if (subida) {
+      archivos.append(el(doc, 'h2', undefined, 'Foto y CV'));
+      for (const [name, etiqueta, accept, ruta] of [
+        ['foto', 'Subir foto (PNG, JPG o WebP, máx. 5 MB)', 'image/png,image/jpeg,image/webp', '/students/me/foto'],
+        ['cv', 'Subir CV (PDF, máx. 10 MB)', 'application/pdf', '/students/me/cv'],
+      ] as const) {
+        const input = el(doc, 'input');
+        input.type = 'file';
+        input.id = `subida-${name}`;
+        input.name = name;
+        input.accept = accept;
+        input.addEventListener('change', async () => {
+          const f = input.files?.[0];
+          if (!f) return;
+          input.disabled = true;
+          try {
+            await subida(ruta, f);
+            await pintar(mensaje('exito', 'Archivo subido'));
+          } catch (e) {
+            await pintar(mensaje('error', mensajeDe(e)));
+          }
+        });
+        const l = el(doc, 'label', undefined, etiqueta);
+        l.setAttribute('for', input.id);
+        archivos.append(l, input);
+      }
+    }
+
+    main.replaceChildren(el(doc, 'h1', undefined, 'Mi ficha'), ...(aviso ? [aviso] : []), form, ...(subida ? [archivos] : []), estado, consentimiento, borrado);
   }
 
   await pintar();

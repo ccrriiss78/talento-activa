@@ -21,10 +21,13 @@ export interface ApiClientOptions {
 export function createApiClient(opts: ApiClientOptions = {}) {
   const doFetch = opts.fetch ?? ((...a: Parameters<typeof fetch>) => fetch(...a));
 
-  async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  async function request<T>(method: string, path: string, body?: unknown, fichero?: Blob): Promise<T> {
     const headers: Record<string, string> = {};
     const init: RequestInit = { method, credentials: 'same-origin', headers };
-    if (body !== undefined) {
+    if (fichero) {
+      headers['content-type'] = fichero.type;
+      init.body = fichero;
+    } else if (body !== undefined) {
       headers['content-type'] = 'application/json';
       init.body = JSON.stringify(body);
     }
@@ -56,6 +59,8 @@ export function createApiClient(opts: ApiClientOptions = {}) {
     put: <T = unknown>(path: string, body?: unknown) => request<T>('PUT', path, body),
     patch: <T = unknown>(path: string, body?: unknown) => request<T>('PATCH', path, body),
     delete: <T = unknown>(path: string) => request<T>('DELETE', path),
+    /** Sube un fichero como cuerpo crudo (PUT) con su content-type. */
+    upload: <T = { url: string }>(path: string, fichero: Blob) => request<T>('PUT', path, undefined, fichero),
   };
 }
 

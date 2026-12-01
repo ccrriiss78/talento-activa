@@ -168,7 +168,7 @@ En cada conexión, de forma autónoma:
   proyectos, skills e idiomas, y "Borrar mis datos" con confirmación. Tests.
 
 ### Servicios externos
-- [ ] **T25 · Almacenamiento (Supabase Storage):** abstracción `Storage` (como
+- [x] **T25 · Almacenamiento (Supabase Storage):** abstracción `Storage` (como
   `Mailer`) + implementación Supabase; buckets para foto, CV y miniatura; subida
   y borrado; la URL se guarda en la ficha o en el proyecto. El **olvido borra
   también los ficheros** del alumno. Pantallas de subida en la ficha y en

@@ -288,6 +288,22 @@
     "tests/server/compose-storage.test.ts": {
       "sha256": "46b34ad0987bd23cf1b18bec303faae3de995428f206d539bddc91ca17b25078",
       "lockedAt": "2026-12-01T19:03:08.579Z"
+    },
+    "tests/model/uploads.test.ts": {
+      "sha256": "5b5c5cbeda94cb357313b8ba725b318e33d84a31e4ff81ec5d1deb42e7903adb",
+      "lockedAt": "2026-12-01T20:04:14.621Z"
+    },
+    "tests/controller/uploads.test.ts": {
+      "sha256": "fba0f364efd6e26441c823ac29a6664e3416018811a7088f3047c9974d42dcfe",
+      "lockedAt": "2026-12-01T20:04:14.621Z"
+    },
+    "tests/server/compose-uploads.test.ts": {
+      "sha256": "daca13e7117d3dae0c33ed67861292154e1f5e18c9e51c440aed5ad9d3e1cc79",
+      "lockedAt": "2026-12-01T20:04:14.621Z"
+    },
+    "tests/view/subidas.test.ts": {
+      "sha256": "d2b3a50fc9c1b674149b23784e132ad4a7063f485af80cb7bfd26c53ab35e127",
+      "lockedAt": "2026-12-01T20:04:14.621Z"
     }
   }
 }
