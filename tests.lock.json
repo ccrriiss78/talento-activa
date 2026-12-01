@@ -276,6 +276,18 @@
     "tests/view/arranque-extras.test.ts": {
       "sha256": "16b7da8f3ab49cb018c398fff40834f77961878f2e3823d0dc298d352b41051f",
       "lockedAt": "2026-12-01T18:03:07.038Z"
+    },
+    "tests/model/storage.test.ts": {
+      "sha256": "f7dd17c0085b03e3c0384ac60f92342ef5ca803fb747e5311babd604d6e5bc38",
+      "lockedAt": "2026-12-01T19:03:08.579Z"
+    },
+    "tests/model/student-forget-files.test.ts": {
+      "sha256": "024b53e7d2a38566fc703dcdc81adc3d3833831347ae9923224c3252faea0798",
+      "lockedAt": "2026-12-01T19:03:08.579Z"
+    },
+    "tests/server/compose-storage.test.ts": {
+      "sha256": "46b34ad0987bd23cf1b18bec303faae3de995428f206d539bddc91ca17b25078",
+      "lockedAt": "2026-12-01T19:03:08.579Z"
     }
   }
 }

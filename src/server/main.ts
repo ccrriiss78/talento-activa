@@ -4,6 +4,7 @@ import { createDb } from '../model/db';
 import { composeApp } from './compose';
 import { cargarEntorno } from './env';
 import { montarEstaticos } from './estaticos';
+import { storageFromEnv } from './storage-env';
 
 cargarEntorno();
 const config = loadConfig(process.env);
@@ -16,7 +17,7 @@ const mailer = {
   },
 };
 
-const app = composeApp({ db, mailer, config });
+const app = composeApp({ db, mailer, storage: storageFromEnv(process.env), config });
 // SPA compilada (`npm run build:view`) en el mismo origen que la API.
 montarEstaticos(app, process.env.VIEW_DIR ?? 'dist/view');
 const server = serve({ fetch: app.fetch, port: config.port }, (info) => {

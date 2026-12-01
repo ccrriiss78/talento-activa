@@ -10,6 +10,8 @@ import { createProjectModel } from '../model/project';
 import { createSessionModel } from '../model/session';
 import { createStudentConsentModel } from '../model/student-consent';
 import { createStudentForgetModel } from '../model/student-forget';
+import { withFileCleanup } from '../model/student-forget-files';
+import type { Storage } from '../model/storage';
 import { createStudentProfileModel } from '../model/student-profile';
 import { createStudentStatusModel } from '../model/student-status';
 import { createStudentModel } from '../model/student';
@@ -20,16 +22,20 @@ import { createVerificationSender, type Mailer } from '../model/verification-mai
 export interface ComposeOptions {
   db: Db;
   mailer: Mailer;
+  /** Almacenamiento de ficheros; si se da, el olvido también borra los ficheros del alumno. */
+  storage?: Storage;
   config: { production: boolean; baseUrl: string };
 }
 
 /** Compone la app con sus dependencias reales (modelos sobre `db`, mailer inyectado). */
-export function composeApp({ db, mailer, config }: ComposeOptions) {
+export function composeApp({ db, mailer, storage, config }: ComposeOptions) {
   const audit = createAudit(db);
   const users = createUserModel(db, audit);
   const verification = createEmailVerificationModel(db, { audit });
   const skills = createTaxonomyModel(db, audit, 'skill');
   const languages = createTaxonomyModel(db, audit, 'language');
+
+  const forgetter = createStudentForgetModel(db, audit);
 
   const api = createApp({
     sessions: createSessionModel(db, { audit }),
@@ -43,7 +49,7 @@ export function composeApp({ db, mailer, config }: ComposeOptions) {
     profile: createStudentProfileModel(db, audit),
     status: createStudentStatusModel(db, audit),
     consent: createStudentConsentModel(db, audit),
-    forgetter: createStudentForgetModel(db, audit),
+    forgetter: storage ? withFileCleanup(forgetter, db, storage) : forgetter,
     projects: createProjectModel(db, audit),
     skills,
     languages,
