@@ -153,7 +153,7 @@ En cada conexión, de forma autónoma:
   CORS). Tokens de `docs/diseno-frontend.md` como variables CSS, Raleway, layout
   base (cabecera marino con navegación según el rol, pie) y un cliente común
   para `/api` que trate 401/403/404. Tests con vitest + jsdom.
-- [ ] **T22 · Pantallas de acceso:** login, logout, página de verificación de
+- [x] **T22 · Pantallas de acceso:** login, logout, página de verificación de
   email (`/verificar-email?token=…`) y estado de sesión con `GET /api/me`;
   redirección según el rol. El token de sesión nunca se lee desde JS (solo viaja
   en la cookie HttpOnly). Tests.

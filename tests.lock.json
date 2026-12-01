@@ -236,6 +236,14 @@
     "tests/server/estaticos.test.ts": {
       "sha256": "4f28aac64f1bd37bab4369bf9fe9282b6a1177715c86daab46a599944a14bc71",
       "lockedAt": "2026-12-01T14:03:50.416Z"
+    },
+    "tests/view/acceso.test.ts": {
+      "sha256": "3c99354af15fdd390fa16ace62fe94625d2d1e6c20155a69769fb562a6a5142c",
+      "lockedAt": "2026-12-01T15:02:45.542Z"
+    },
+    "tests/view/arranque-rutas.test.ts": {
+      "sha256": "031c17ab476b8ba4bf8f5c0d81cc6f52480c83016e1f21e61ba39367de84d949",
+      "lockedAt": "2026-12-01T15:02:45.542Z"
     }
   }
 }
