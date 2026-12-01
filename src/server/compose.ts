@@ -16,6 +16,7 @@ import { createStudentProfileModel } from '../model/student-profile';
 import { createStudentStatusModel } from '../model/student-status';
 import { createStudentModel } from '../model/student';
 import { createTaxonomyModel } from '../model/taxonomy';
+import { createUploadModel } from '../model/uploads';
 import { createUserModel } from '../model/user';
 import { createVerificationSender, type Mailer } from '../model/verification-mailer';
 
@@ -51,6 +52,7 @@ export function composeApp({ db, mailer, storage, config }: ComposeOptions) {
     consent: createStudentConsentModel(db, audit),
     forgetter: storage ? withFileCleanup(forgetter, db, storage) : forgetter,
     projects: createProjectModel(db, audit),
+    uploads: storage ? createUploadModel(db, audit, storage) : undefined,
     skills,
     languages,
     studentSkills: skills,

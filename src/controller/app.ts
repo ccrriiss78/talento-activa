@@ -6,6 +6,7 @@ import { createEditionRoutes, type EditionRoutesDeps } from './editions';
 import { manejarErrores } from './errores';
 import { createProjectRoutes, type ProjectRoutesDeps } from './projects';
 import { createRegisterRoutes, type RegisterDeps } from './register';
+import { createUploadRoutes, type UploadRoutesDeps } from './uploads';
 import { createStudentConsentRoutes, type StudentConsentRoutesDeps } from './student-consent';
 import { createStudentForgetRoutes, type StudentForgetRoutesDeps } from './student-forget';
 import { createStudentSelfRoutes, type StudentSelfRoutesDeps } from './student-self';
@@ -27,6 +28,7 @@ export type AppDeps = AuthDeps &
   StudentConsentRoutesDeps &
   StudentForgetRoutesDeps &
   ProjectRoutesDeps &
+  Partial<Pick<UploadRoutesDeps, 'uploads'>> &
   CatalogRoutesDeps & {
     studentSkills: TaxonomyRoutesDeps['model'];
     studentLanguages: TaxonomyRoutesDeps['model'];
@@ -49,6 +51,7 @@ export function createApp(deps: AppDeps) {
   api.route('/editions', createEditionRoutes(deps));
   api.route('/companies', createCompanyRoutes(deps));
   api.route('/catalog', createCatalogRoutes(deps));
+  if (deps.uploads) api.route('/students/me', createUploadRoutes({ ...deps, uploads: deps.uploads }));
   api.route('/students/me/projects', createProjectRoutes(deps));
   api.route('/students/me/skills', createTaxonomyRoutes({ ...deps, model: deps.studentSkills }));
   api.route('/students/me/languages', createTaxonomyRoutes({ ...deps, model: deps.studentLanguages }));
