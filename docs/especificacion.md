@@ -67,6 +67,15 @@ no se almacenan datos de alumnos que no la completaron.
 - Cada mutación escribe en `Audit_log` desde la capa de aplicación
   (`idUsuario, tabla, idRegistro, operación, datosAnteriores, datosNuevos, timestamp`).
 - **Nunca** auditar el hash de la contraseña.
+- **Derecho al olvido:** el borrado en cascada de un alumno deja en `Audit_log` un
+  registro `DELETE` por cada fila borrada: proyectos, skills, idiomas, bookmarks,
+  `Reminder_state`, `Student`, `User`, sesiones y tokens de verificación. Estos
+  registros llevan **solo identificadores** (uuids), **nunca** datos personales.
+  Por eso cada tabla se borra de forma explícita, en lugar de dejarlo al
+  `ON DELETE CASCADE` de la base de datos, que borraría sin dejar rastro. Antes de
+  borrar, se vacían los datos de los registros de auditoría anteriores del alumno,
+  para que su información personal no siga en `Audit_log`. Todo ocurre en una sola
+  transacción.
 
 ## 4. Funcionalidades por fases
 
@@ -141,8 +150,10 @@ no se almacenan datos de alumnos que no la completaron.
 - Consentimiento explícito obligatorio antes de publicar datos.
 - Control granular por campo + estado **activo/inactivo** del perfil (lo cambia
   el alumno o un administrador).
-- **Derecho al olvido:** el alumno puede ejercerlo; supone el **borrado** de sus
-  datos del sistema (no es un estado).
+- **Derecho al olvido:** lo puede ejercer el propio alumno, y un administrador
+  puede borrar a cualquier alumno. Supone el **borrado en cascada** de sus datos
+  del sistema (no es un estado) y se audita solo con identificadores (ver §3,
+  Auditoría).
 - Un alumno **inactivo** **nunca** aparece en escaparate, ediciones, búsqueda ni
   respuestas del chatbot; solo los **activos** son consultables por empresas.
 
