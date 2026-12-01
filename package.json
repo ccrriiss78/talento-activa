@@ -6,7 +6,10 @@
   "scripts": {
     "test": "vitest run",
     "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "tsx watch src/server/main.ts",
+    "start": "tsx src/server/main.ts",
+    "crear-admin": "tsx scripts/crear-admin.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
@@ -15,8 +18,10 @@
     "vitest": "^5.1.1"
   },
   "dependencies": {
+    "@hono/node-server": "^2.1.11",
     "@node-rs/argon2": "^2.2.2",
     "hono": "^4.13.21",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "tsx": "^4.23.15"
   }
 }

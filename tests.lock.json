@@ -204,6 +204,18 @@
     "tests/model/student-forget-user-hijas.test.ts": {
       "sha256": "89158b8facad18e20072ce46cd717b938208a86af25f922a4bc849ff6ab14b1a",
       "lockedAt": "2026-12-01T05:02:04.066Z"
+    },
+    "tests/model/config.test.ts": {
+      "sha256": "544af64ad1d3c7be8ac18960e6cca6ad081ff1db8641d2d9c292a88cbcb4329f",
+      "lockedAt": "2026-12-01T13:03:36.746Z"
+    },
+    "tests/model/admin-bootstrap.test.ts": {
+      "sha256": "8e6e810f1cc1b0e2bf1c74b6b3af907eea4fed933b07f8a9dc0c365cb799ae05",
+      "lockedAt": "2026-12-01T13:03:36.746Z"
+    },
+    "tests/server/compose.test.ts": {
+      "sha256": "7bb0a53847887394688107fab21698c7cd617331a5ccb3b10f01bf6dcde66294",
+      "lockedAt": "2026-12-01T13:03:36.746Z"
     }
   }
 }

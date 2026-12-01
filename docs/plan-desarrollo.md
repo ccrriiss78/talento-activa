@@ -142,7 +142,7 @@ En cada conexión, de forma autónoma:
 > (vitest + jsdom).
 
 ### Arranque y base del frontend
-- [ ] **T20 · Arranque del servidor y entornos:** entrypoint HTTP
+- [x] **T20 · Arranque del servidor y entornos:** entrypoint HTTP
   (`@hono/node-server`) que compone `createApp` con sus dependencias reales;
   `GET /api/health`; configuración por entorno (`.env` en producción,
   `.env.local` en desarrollo, ambos fuera de git, más un `.env.example` sin
