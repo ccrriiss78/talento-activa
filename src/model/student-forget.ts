@@ -55,7 +55,7 @@ export function createStudentForgetModel(db: Db, audit: AuditLike) {
         for (const b of borradas) {
           const datos = b.tabla === 'Project' ? b.ids : { ...b.ids, student_id: s.id };
           await audit.record(
-            { actor, tabla: b.tabla, idRegistro: b.ids.id ?? null, operacion: 'DELETE', datosAnteriores: datos },
+            { actor, tabla: b.tabla, idRegistro: b.tabla === 'Reminder_state' ? s.id : (b.ids.id ?? null), operacion: 'DELETE', datosAnteriores: datos },
             tx,
           );
         }
@@ -68,6 +68,16 @@ export function createStudentForgetModel(db: Db, audit: AuditLike) {
           { actor, tabla: 'User', idRegistro: s.user_id, operacion: 'DELETE', datosAnteriores: { id: s.user_id } },
           tx,
         );
+        // Filas que caerían por ON DELETE CASCADE de User: se borran y auditan de forma explícita (solo ids).
+        for (const tabla of ['Session', 'Email_verification_token']) {
+          const filas = await tx.query<{ id: string }>(`delete from "${tabla}" where user_id = $1 returning id`, [s.user_id]);
+          for (const f of filas ?? []) {
+            await audit.record(
+              { actor, tabla, idRegistro: f.id, operacion: 'DELETE', datosAnteriores: { id: f.id, user_id: s.user_id } },
+              tx,
+            );
+          }
+        }
         await tx.query(`delete from "User" where id = $1`, [s.user_id]);
       });
     },

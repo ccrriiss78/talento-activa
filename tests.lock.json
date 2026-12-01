@@ -200,6 +200,10 @@
     "tests/model/student.test.ts": {
       "sha256": "d43f757e5768d8f1b8b1fa5fb073cc216da6265cfaa77ae095f53f6459c3ee03",
       "lockedAt": "2026-11-30T19:08:14.260Z"
+    },
+    "tests/model/student-forget-user-hijas.test.ts": {
+      "sha256": "89158b8facad18e20072ce46cd717b938208a86af25f922a4bc849ff6ab14b1a",
+      "lockedAt": "2026-12-01T05:02:04.066Z"
     }
   }
 }
