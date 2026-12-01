@@ -1,6 +1,7 @@
 import { ApiError, type ApiClient } from './api-client';
 import { renderLayout, type Rol } from './layout';
 import { renderAdmin } from './admin';
+import { renderAlumno } from './alumno';
 import { destinoPorRol, renderLogin, renderLogout, renderVerificarEmail, type Navegar } from './acceso';
 
 /** Resuelve la sesión con `GET /api/me` y pinta el layout según el rol. */
@@ -35,4 +36,5 @@ export async function arrancar(
     await renderVerificarEmail(main, { api, token: new URLSearchParams(busqueda).get('token') });
   }
   else if (ruta === '/admin' && rol === 'ADMIN') await renderAdmin(main, { api });
+  else if (ruta === '/mi-ficha' && rol === 'ALUMNO') await renderAlumno(main, { api, navegar });
 }

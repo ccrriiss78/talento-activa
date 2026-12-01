@@ -92,3 +92,10 @@ main { flex: 1; width: 100%; max-width: 72rem; margin: 0 auto; padding: 1.5rem 1
 .formulario input { font: inherit; padding: 0.6rem 0.75rem; border: 1px solid var(--muted); border-radius: 4px; }
 .formulario button { margin-top: 1rem; font: inherit; font-weight: 700; padding: 0.7rem 1rem; border: 0; border-radius: 4px; background: var(--navy); color: #fff; cursor: pointer; }
 .cabecera nav button.enlace { font: inherit; background: none; border: 0; border-bottom: 2px solid transparent; color: #fff; padding: 0.75rem 0; cursor: pointer; }
+
+/* Área del alumno */
+.formulario textarea, .formulario select { font: inherit; padding: 0.6rem 0.75rem; border: 1px solid var(--muted); border-radius: 4px; }
+.formulario input[type="checkbox"] { justify-self: start; width: 1.5rem; height: 1.5rem; }
+.formulario label.privacidad { font-weight: 400; color: var(--muted); margin-top: 0; }
+.ayuda { color: var(--muted); }
+button.destructivo { font: inherit; font-weight: 700; min-height: 44px; padding: 0.7rem 1rem; border: 0; border-radius: 4px; background: var(--accent); color: #fff; cursor: pointer; }

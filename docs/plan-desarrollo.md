@@ -166,6 +166,8 @@ En cada conexión, de forma autónoma:
 - [ ] **T24 · Área del alumno:** ficha y privacidad por campo (interruptores que
   dejen claro qué ve la empresa), consentimiento, estado activo/inactivo,
   proyectos, skills e idiomas, y "Borrar mis datos" con confirmación. Tests.
+  > AVANCE: hecho ficha, privacidad por campo, consentimiento, estado y "Borrar mis datos"
+  > (`src/view/alumno.ts`, ruta `/mi-ficha`). Pendiente: proyectos, skills e idiomas.
 
 ### Servicios externos
 - [ ] **T25 · Almacenamiento (Supabase Storage):** abstracción `Storage` (como

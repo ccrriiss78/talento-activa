@@ -260,6 +260,14 @@
     "tests/view/arranque-admin.test.ts": {
       "sha256": "7372febb4d54d4bf52cb665b99e64caef93c35d78dc24b56de25f5e70bf7547c",
       "lockedAt": "2026-12-01T16:04:32.201Z"
+    },
+    "tests/view/alumno.test.ts": {
+      "sha256": "74e1549360d66e1bbf086cc97c0daf425215b630439f896215e860a34af6a458",
+      "lockedAt": "2026-12-01T17:03:00.196Z"
+    },
+    "tests/view/arranque-alumno.test.ts": {
+      "sha256": "0df3b84a436167b9a3def7c5bbb47e31d86ec906ede7ff655ce1fd4cb14a5a32",
+      "lockedAt": "2026-12-01T17:03:00.196Z"
     }
   }
 }
