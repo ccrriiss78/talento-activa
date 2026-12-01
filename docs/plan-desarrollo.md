@@ -148,7 +148,7 @@ En cada conexión, de forma autónoma:
   `.env.local` en desarrollo, ambos fuera de git, más un `.env.example` sin
   secretos); script `crear-admin` que genera el hash Argon2id desde el backend y
   crea el ADMIN inicial ya verificado. Tests.
-- [ ] **T21 · Andamiaje del frontend:** Vite + TypeScript en `src/view/`, servido
+- [x] **T21 · Andamiaje del frontend:** Vite + TypeScript en `src/view/`, servido
   por el mismo servidor Hono (mismo origen, así la cookie `sesion` funciona sin
   CORS). Tokens de `docs/diseno-frontend.md` como variables CSS, Raleway, layout
   base (cabecera marino con navegación según el rol, pie) y un cliente común

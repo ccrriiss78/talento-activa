@@ -216,6 +216,26 @@
     "tests/server/compose.test.ts": {
       "sha256": "7bb0a53847887394688107fab21698c7cd617331a5ccb3b10f01bf6dcde66294",
       "lockedAt": "2026-12-01T13:03:36.746Z"
+    },
+    "tests/view/api-client.test.ts": {
+      "sha256": "879138ebc90794ae528016e59284d93698b9adfe698f4945b5649fce23d027a1",
+      "lockedAt": "2026-12-01T14:03:50.416Z"
+    },
+    "tests/view/arranque.test.ts": {
+      "sha256": "8651c20fb0d254b3ef84517b9b0e25e599d85cf05545fa2fa07054a05b4bbd00",
+      "lockedAt": "2026-12-01T14:03:50.416Z"
+    },
+    "tests/view/estilos.test.ts": {
+      "sha256": "fe989850d95979a68cec56e6f3bc312e24e4dabea69a40d60910b18873155bba",
+      "lockedAt": "2026-12-01T14:03:50.416Z"
+    },
+    "tests/view/layout.test.ts": {
+      "sha256": "b821adb3b23bea004dcff33078ba76499f636041ba29ed604e5501980d3e7a87",
+      "lockedAt": "2026-12-01T14:03:50.416Z"
+    },
+    "tests/server/estaticos.test.ts": {
+      "sha256": "4f28aac64f1bd37bab4369bf9fe9282b6a1177715c86daab46a599944a14bc71",
+      "lockedAt": "2026-12-01T14:03:50.416Z"
     }
   }
 }
