@@ -2,19 +2,20 @@ import { Hono } from 'hono';
 import type { Actor } from '../model/actor';
 import { EdicionNoEncontradaError } from '../model/edition';
 import { DatosNoValidosError } from '../model/password';
-import type { NuevoAlumno, Student } from '../model/student';
+import type { NuevoAlumno, Student, StudentListItem } from '../model/student';
 import { EmailYaRegistradoError } from '../model/user';
 import { notificarVerificacion, type VerificationNotifyDeps } from './verification-notify';
 import { createAuthMiddleware, getActor, type AuthMiddlewareDeps } from './authorization';
 
 export interface StudentRoutesDeps extends AuthMiddlewareDeps, VerificationNotifyDeps {
-  students: { create(actor: Actor, input: NuevoAlumno): Promise<Student> };
+  students: { create(actor: Actor, input: NuevoAlumno): Promise<Student>; list(): Promise<StudentListItem[]> };
 }
 
 /** Rutas de alumnos (montar bajo /api/students). Alta solo ADMIN. */
 export function createStudentRoutes(deps: StudentRoutesDeps) {
   const app = new Hono();
   // Middleware por ruta (no `use('*')`): este prefijo lo comparten otros routers con otros roles.
+  app.get('/', createAuthMiddleware(deps, ['ADMIN']), async (c) => c.json(await deps.students.list()));
   app.post('/', createAuthMiddleware(deps, ['ADMIN']), async (c) => {
     const b = await c.req.json().catch(() => null);
     if (

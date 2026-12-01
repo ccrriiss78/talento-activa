@@ -10,6 +10,7 @@ import { createAuthMiddleware, getActor, type AuthMiddlewareDeps } from './autho
 export interface CompanyRoutesDeps extends AuthMiddlewareDeps, VerificationNotifyDeps {
   users?: { findByEmail(email: string): Promise<{ id: string; email: string } | null> };
   companies: {
+    list(): Promise<Company[]>;
     create(actor: Actor, input: NuevaEmpresa): Promise<Company>;
     setSocia(actor: Actor, id: string, esSocia: boolean): Promise<Company>;
   };
@@ -19,6 +20,8 @@ export interface CompanyRoutesDeps extends AuthMiddlewareDeps, VerificationNotif
 export function createCompanyRoutes(deps: CompanyRoutesDeps) {
   const app = new Hono();
   app.use('*', createAuthMiddleware(deps, ['ADMIN']));
+
+  app.get('/', async (c) => c.json(await deps.companies.list()));
 
   app.post('/', async (c) => {
     const b = await c.req.json().catch(() => null);

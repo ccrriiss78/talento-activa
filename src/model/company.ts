@@ -34,6 +34,11 @@ const COLUMNAS = 'id, nombre, es_socia, contacto, created_by';
 
 export function createCompanyModel(db: Db, audit: AuditLike, users: UsersLike) {
   return {
+    /** Listado para el admin (solo lectura, sin auditoría). */
+    async list(): Promise<Company[]> {
+      return db.query<Company>(`select ${COLUMNAS} from "Company" order by nombre`);
+    },
+
     /** Alta de empresa por invitación: usuario SOCIO + Company + relación, en una transacción. */
     async create(actor: Actor, input: NuevaEmpresa): Promise<Company> {
       if (typeof input.nombre !== 'string' || input.nombre.trim() === '') throw new DatosNoValidosError();

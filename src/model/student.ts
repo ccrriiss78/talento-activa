@@ -12,6 +12,9 @@ export interface Student {
   nombre: string;
   estado: 'activo' | 'inactivo';
 }
+export interface StudentListItem extends Student {
+  email: string;
+}
 export interface NuevoAlumno {
   email: string;
   password: string;
@@ -29,6 +32,15 @@ const texto = (v: unknown) => typeof v === 'string' && v.trim() !== '';
 
 export function createStudentModel(db: Db, audit: AuditLike, users: UsersLike) {
   return {
+    /** Listado para el admin: alumnos con su email (nunca el hash). Solo lectura, sin auditoría. */
+    async list(): Promise<StudentListItem[]> {
+      return db.query<StudentListItem>(
+        `select s.id, s.user_id, s.edition_id, s.nombre, s.estado, u.email
+           from "Student" s join "User" u on u.id = s.user_id
+          order by s.nombre`,
+      );
+    },
+
     /**
      * Alta de alumno finalizado: crea su usuario ALUMNO y su Student en la edición,
      * todo en una transacción. Nace `inactivo` (defecto de BD) hasta que rellene la ficha.
