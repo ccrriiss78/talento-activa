@@ -173,7 +173,7 @@ En cada conexión, de forma autónoma:
   y borrado; la URL se guarda en la ficha o en el proyecto. El **olvido borra
   también los ficheros** del alumno. Pantallas de subida en la ficha y en
   proyectos. Tests con un doble de almacenamiento.
-- [ ] **T26 · Email real (Resend):** implementación de `Mailer` con Resend,
+- [x] **T26 · Email real (Resend):** implementación de `Mailer` con Resend,
   configurada por entorno; en test y desarrollo se usa el doble. Tests.
 
 ### Escaparate

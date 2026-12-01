@@ -304,6 +304,14 @@
     "tests/view/subidas.test.ts": {
       "sha256": "d2b3a50fc9c1b674149b23784e132ad4a7063f485af80cb7bfd26c53ab35e127",
       "lockedAt": "2026-12-01T20:04:14.621Z"
+    },
+    "tests/model/mailer-resend.test.ts": {
+      "sha256": "8a949a978ae867abfca30f1aeba80f0ef2c41f110d231593a3d2f3a07bc9b289",
+      "lockedAt": "2026-12-01T21:02:28.254Z"
+    },
+    "tests/server/mailer-env.test.ts": {
+      "sha256": "f24aaa82cb53c04d27a56983dcf5221e3b2d8793779ca6e73e25b0220bb52658",
+      "lockedAt": "2026-12-01T21:02:28.254Z"
     }
   }
 }
