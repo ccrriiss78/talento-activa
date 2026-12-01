@@ -119,5 +119,88 @@ En cada conexión, de forma autónoma:
 - [x] **T19 · Skills e idiomas:** catálogo + asociación N:M con nivel
   (`Skill_student_rel`, `Language_student_rel`). Tests.
 
-> Fases 2 (escaparate/empresas), 3 (automatizaciones/emails) y 4 (chatbot) se
-> detallarán cuando la Fase 1 esté cerrada y revisada.
+---
+
+## Backlog de tareas (Fase 2 — Escaparate y empresas)
+
+> Detallada el 2026-12-01. **Decisiones de producto de la responsable:**
+> 1. **Frontend y backend a la vez:** cada tarea entrega el endpoint **y** su
+>    pantalla, cada parte con sus tests.
+> 2. **Escaparate mixto:** los **proyectos** (con miniatura) son públicos en
+>    internet, sin sesión. Las **fichas de alumnos**, las ediciones, la búsqueda
+>    y los bookmarks son solo para empresas con sesión (rol `SOCIO`).
+> 3. **Contacto solo por email:** la empresa ve el email del alumno si el alumno
+>    lo permite en su `privacy` (`privacy.email === true`). **No** hay formulario
+>    de contacto a través de la plataforma.
+> 4. **Diseño:** el frontend sigue `docs/diseno-frontend.md` (paleta y tipografía
+>    de Xarxatec, con contraste AA comprobado). Ha de ser funcional y bien
+>    organizado.
+>
+> Se mantienen: privacidad **privada por defecto** (un campo solo se muestra si
+> `privacy[campo] === true`); solo los alumnos **activos y con consentimiento**
+> son visibles para empresas; TDD y tests bloqueados también en el frontend
+> (vitest + jsdom).
+
+### Arranque y base del frontend
+- [ ] **T20 · Arranque del servidor y entornos:** entrypoint HTTP
+  (`@hono/node-server`) que compone `createApp` con sus dependencias reales;
+  `GET /api/health`; configuración por entorno (`.env` en producción,
+  `.env.local` en desarrollo, ambos fuera de git, más un `.env.example` sin
+  secretos); script `crear-admin` que genera el hash Argon2id desde el backend y
+  crea el ADMIN inicial ya verificado. Tests.
+- [ ] **T21 · Andamiaje del frontend:** Vite + TypeScript en `src/view/`, servido
+  por el mismo servidor Hono (mismo origen, así la cookie `sesion` funciona sin
+  CORS). Tokens de `docs/diseno-frontend.md` como variables CSS, Raleway, layout
+  base (cabecera marino con navegación según el rol, pie) y un cliente común
+  para `/api` que trate 401/403/404. Tests con vitest + jsdom.
+- [ ] **T22 · Pantallas de acceso:** login, logout, página de verificación de
+  email (`/verificar-email?token=…`) y estado de sesión con `GET /api/me`;
+  redirección según el rol. El token de sesión nunca se lee desde JS (solo viaja
+  en la cookie HttpOnly). Tests.
+
+### Pantallas sobre lo que ya existe (Fase 1)
+- [ ] **T23 · Panel de administración:** ediciones (crear, editar, cerrar), alta
+  de alumnos y de empresas, marcar socia, activar/inactivar y borrar alumno (con
+  confirmación). Añade los listados que faltan en el backend: `GET /api/students`
+  y `GET /api/companies`, solo ADMIN. Tests.
+- [ ] **T24 · Área del alumno:** ficha y privacidad por campo (interruptores que
+  dejen claro qué ve la empresa), consentimiento, estado activo/inactivo,
+  proyectos, skills e idiomas, y "Borrar mis datos" con confirmación. Tests.
+
+### Servicios externos
+- [ ] **T25 · Almacenamiento (Supabase Storage):** abstracción `Storage` (como
+  `Mailer`) + implementación Supabase; buckets para foto, CV y miniatura; subida
+  y borrado; la URL se guarda en la ficha o en el proyecto. El **olvido borra
+  también los ficheros** del alumno. Pantallas de subida en la ficha y en
+  proyectos. Tests con un doble de almacenamiento.
+- [ ] **T26 · Email real (Resend):** implementación de `Mailer` con Resend,
+  configurada por entorno; en test y desarrollo se usa el doble. Tests.
+
+### Escaparate
+- [ ] **T27 · Escaparate público de proyectos:** `GET /api/public/projects`, sin
+  sesión, solo proyectos de alumnos activos y con consentimiento. Muestra título,
+  descripción, URL, miniatura y edición, **sin ningún dato personal del alumno**.
+  Pantalla pública con filtro por edición. Tests de que no sale ningún dato
+  personal. *(Que no se vea el nombre del alumno está pendiente de confirmar con
+  el profesor; de momento, sin nombre.)*
+- [ ] **T28 · Ediciones con cards de alumnos (empresa):**
+  `GET /api/showcase/editions` y `GET /api/showcase/editions/:id` con las cards
+  de los alumnos visibles y `privacy` aplicada. Pantallas de ediciones y cards.
+  Tests.
+- [ ] **T29 · Búsqueda y filtros (empresa):** `GET /api/showcase/students` con
+  filtros combinables (skill, edición, modalidad, disponibilidad de traslado,
+  estado laboral). Un filtro sobre un campo privado no puede revelar su valor
+  por inferencia. Pantalla de búsqueda. Tests de combinaciones.
+- [ ] **T30 · Ficha completa para empresa + email visible:** amplía la vista de
+  empresa (`GET /api/students/:id`) con proyectos, skills e idiomas, y con el
+  **email** si `privacy.email === true` (nuevo campo de privacidad, privado por
+  defecto como los demás). Pantalla de ficha. Tests.
+- [ ] **T31 · Bookmarks:** guardar, quitar y listar alumnos de interés
+  (`Company_student_rel`), solo alumnos visibles y aislados por empresa. Botón en
+  cards y ficha, y pantalla "Guardados". Tests.
+- [ ] **T32 · Alumnos en empresas socias:** el admin asigna y quita
+  `Student.current_company_id` (solo empresas socias) y una sección para
+  empresas con los alumnos visibles que trabajan en socias. Tests.
+
+> Fases 3 (automatizaciones/emails) y 4 (chatbot) se detallarán cuando la Fase 2
+> esté cerrada y revisada.
