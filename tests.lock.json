@@ -320,6 +320,10 @@
     "tests/controller/uploads-limite.test.ts": {
       "sha256": "d14b2d7ee52ebc0495670ca533f454f48b0c6c0714409432eb56972edc0da98a",
       "lockedAt": "2026-12-02T05:02:41.366Z"
+    },
+    "tests/model/firma-archivo.test.ts": {
+      "sha256": "7ff032c06921bc71dc46a540de8ff7639469081d66168574cee79bb1e6687e1b",
+      "lockedAt": "2026-12-02T06:03:11.167Z"
     }
   }
 }
