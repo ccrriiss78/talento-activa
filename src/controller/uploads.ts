@@ -1,4 +1,5 @@
 import { Hono, type Context } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import type { Actor } from '../model/actor';
 import { ProyectoNoEncontradoError } from '../model/project';
 import { ArchivoNoValidoError } from '../model/storage';
@@ -20,7 +21,11 @@ export interface UploadRoutesDeps extends AuthMiddlewareDeps {
 export function createUploadRoutes(deps: UploadRoutesDeps) {
   const app = new Hono();
   const solo = createAuthMiddleware(deps, ['ALUMNO']);
-  for (const p of ['/foto', '/cv', '/projects/:id/thumbnail']) app.use(p, solo);
+  const limite = bodyLimit({
+    maxSize: MAX_CUERPO,
+    onError: (c) => c.json({ error: 'Archivo demasiado grande' }, 413),
+  });
+  for (const p of ['/foto', '/cv', '/projects/:id/thumbnail']) app.use(p, solo, limite);
 
   const manejar = async (c: Context, fn: (bytes: Uint8Array, tipo: string) => Promise<string>) => {
     if (Number(c.req.header('content-length') ?? 0) > MAX_CUERPO) return c.json({ error: 'Archivo demasiado grande' }, 413);

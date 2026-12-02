@@ -11,9 +11,9 @@ cargarEntorno();
 const config = loadConfig(process.env);
 const db = createDb({ env: process.env });
 
-const mailer = mailerFromEnv(process.env);
+const mailer = mailerFromEnv(process.env, config.production);
 
-const app = composeApp({ db, mailer, storage: storageFromEnv(process.env), config });
+const app = composeApp({ db, mailer, storage: storageFromEnv(process.env, config.production), config });
 // SPA compilada (`npm run build:view`) en el mismo origen que la API.
 montarEstaticos(app, process.env.VIEW_DIR ?? 'dist/view');
 const server = serve({ fetch: app.fetch, port: config.port }, (info) => {

@@ -312,6 +312,14 @@
     "tests/server/mailer-env.test.ts": {
       "sha256": "f24aaa82cb53c04d27a56983dcf5221e3b2d8793779ca6e73e25b0220bb52658",
       "lockedAt": "2026-12-01T21:02:28.254Z"
+    },
+    "tests/server/entorno-produccion.test.ts": {
+      "sha256": "da3dc300f2bc8cf8eba7dfce6abe24384901371e5d4cadc0a8df6330e4dd34f1",
+      "lockedAt": "2026-12-02T05:02:41.366Z"
+    },
+    "tests/controller/uploads-limite.test.ts": {
+      "sha256": "d14b2d7ee52ebc0495670ca533f454f48b0c6c0714409432eb56972edc0da98a",
+      "lockedAt": "2026-12-02T05:02:41.366Z"
     }
   }
 }
