@@ -56,10 +56,10 @@ export function createUploadModel(db: Db, audit: AuditLike, storage: Storage) {
     },
 
     async removeMiniatura(actor: Actor, projectId: string): Promise<void> {
-      await db.transaction(async (tx) => {
+      // El fichero se borra tras confirmar la BD: si la transacción revierte, no se pierde.
+      const clave = await db.transaction(async (tx) => {
         const sid = await studentId(tx, actor);
         const antes = await propio(tx, projectId, sid);
-        await storage.remove('miniatura', `${sid}/${projectId}`);
         await tx.query('update "Project" set thumbnail_url = null where id = $1 and student_id = $2', [projectId, sid]);
         await audit.record(
           {
@@ -68,7 +68,9 @@ export function createUploadModel(db: Db, audit: AuditLike, storage: Storage) {
           },
           tx,
         );
+        return `${sid}/${projectId}`;
       });
+      await storage.remove('miniatura', clave);
     },
   };
 }

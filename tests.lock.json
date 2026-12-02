@@ -324,6 +324,10 @@
     "tests/model/firma-archivo.test.ts": {
       "sha256": "7ff032c06921bc71dc46a540de8ff7639469081d66168574cee79bb1e6687e1b",
       "lockedAt": "2026-12-02T06:03:11.167Z"
+    },
+    "tests/model/uploads-orden.test.ts": {
+      "sha256": "ed20456c066383174df2163b3fb32e05ebbf96dd4fa95abda5973333989f63fc",
+      "lockedAt": "2026-12-02T07:03:13.218Z"
     }
   }
 }
